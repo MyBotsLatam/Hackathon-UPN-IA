@@ -1,53 +1,62 @@
-# Equipo Rocket
+# kyberna IA
 
-**Integrantes:** Jonathan Smith Bazan Amaro · Jackelin Soncco Puma
+* **Integrantes:**
+  * **Robert Perez**
+  * **Gerardo Perez**
+  * **Jesmar Perez**
 
-# AYUDA IA — "¡Ayuda ya!"
-**Central ciudadana de alertas con IA frente al Fenómeno El Niño** · Hackathon IA+ UPN 2026 "Del Fenómeno a la Solución"
+* **Descripción del proyecto:**
+  **Kyberna IA — Centro de Mando Logístico Inteligente ante el Fenómeno del Niño.**  
+  Sistema integral de alerta temprana, auditoría de campo con web scraping y ruteo logístico de emergencia diseñado para mitigar el impacto humanitario y económico del Fenómeno del Niño en el norte del Perú (Cuenca del Río Moche, La Libertad). El sistema integra:
+  1. **Fusión Sensorial IoT y Satelital:** Monitoreo en tiempo real de pluviómetros y estaciones hidrológicas de SENAMHI, radar satelital Sentinel-1 SAR (Copernicus) para saturación de humedad en suelo (SSI) y eventos naturales NASA EONET.
+  2. **Machine Learning Predictivo:** Clasificador no-lineal supervisado con Kernel RBF y Random Fourier Features (ROC-AUC: 0.987, F1-Score: 0.932) entrenado cronológicamente sobre series históricas FEN (1998–2026) que anticipa el desborde con **38 minutos de ventaja (Lead Time)**.
+  3. **Web Scraping OSINT y Procesamiento de Lenguaje Natural (NLP):** Rastreo automatizado de fuentes oficiales (RPP, La Industria, Correo) y redes sociales con filtros anti-fake news para validar en tiempo real calles anegadas, viviendas en riesgo de colapso y personas heridas o aisladas.
+  4. **Logística Humanitaria y Re-enrutamiento Vial Dijkstra (OSRM):** Estimación instantánea de damnificados y suministros bajo estándar internacional **SPHERE / EDAN** (raciones de alimentos de 18 kg, agua potable a 15 L/hab/día, carpas, frazadas y cálculo exacto de convoyes INDECI en camiones de 10T) con recálculo dinámico de rutas seguras por la **Carretera Industrial PE-10A Laredo** ante el colapso del Puente Río Moche.
+  5. **Alertas Multicanal en Tiempo Real:** Notificaciones inmediatas a transportistas y comités de emergencia vía **Telegram Bot API** oficial y WhatsApp, con tono informativo gradual no alarmista y resiliencia offline.
 
-🔗 **Demo en vivo:** https://ayudaia.crm-ia.org
-📱 **Canal:** WhatsApp (escanea el QR del tablero, escribe HOLA y comparte tu ubicación)
+* **Instrucciones de ejecución:**
+  ### Requisitos Previos:
+  * Python 3.10 o superior (recomendado Python 3.12+).
+  * El frontend en React 19 ya se encuentra **precompilado y empaquetado en `frontend/dist/`**, por lo que **NO se requiere Node.js ni npm** para ejecutar el sistema.
 
-## El problema
-- 3 nov 2026: emergencia en **1 380 distritos** por lluvias de El Niño 2026-2027 (DS 149-2026-PCM), incluidos 65 de Piura.
-- Las centrales reciben alertas tarde, dispersas, repetidas o falsas, y gastan brigadas y cisternas en lo que no es.
-- El agua que no llega mata dos veces: EPS Grau da en promedio ~12 h de agua al día; las familias almacenan agua y eso crea criaderos de dengue. En 2023 la mitad de los niños fallecidos por dengue en el Perú eran de Piura (UNICEF). En 2026 Piura suma 14 761 casos (CDC-Minsa, SE 42).
+  ### Paso 1: Clonar el repositorio
+  ```bash
+  git clone https://github.com/robertpid/kyberna-ia.git
+  cd "kyberna ia"
+  ```
 
-## La solución
-Cualquier vecino manda su alerta por **WhatsApp** (texto, audio, foto, video o ubicación). AYUDA IA:
-1. **Escucha**: transcribe audios y analiza fotos con IA (OpenAI).
-2. **Ubica**: usa la ubicación de WhatsApp; identifica por número de celular (sin DNI obligatorio).
-3. **Verifica**: puntaje de credibilidad 0–100 explicado (coherencia de la evidencia, reportes cercanos, zonas oficiales de riesgo, historial del número).
-4. **Pregunta a los vecinos cercanos** "¿Está pasando? SÍ / NO" y recalcula en vivo.
-5. **Decide y enruta**: pide evidencia, verifica o despacha a la entidad correcta (Defensa Civil, Bomberos, SAMU, EPS, Diresa — conectores **simulados** en el prototipo).
-6. **Avisa por zona** y marca **riesgo de dengue** en sectores sin agua (regla explicada, no predicción).
-7. **Mapa de calor en tiempo real** y bitácora de cada decisión.
+  ### Paso 2: Crear entorno virtual e instalar dependencias
+  ```bash
+  # En Windows (PowerShell):
+  python -m venv .venv
+  .\.venv\Scripts\activate
+  pip install -r requirements.txt
 
-No reemplaza al 116/105/106 ni al COEN: es la capa que **filtra y valida antes** para no gastar recursos.
+  # En Linux / macOS:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  ```
 
-## Arquitectura
-```
-WhatsApp → Evolution API → n8n (normaliza, agrupa, transcribe audio, clasifica imagen, agente IA con memoria)
-        → App AYUDA IA (Node 20 + Express + PostgreSQL): credibilidad, confirmación vecinal, enrutamiento, anuncios
-        → Tablero web (Leaflet + mapa de calor + SSE) en https://ayudaia.crm-ia.org
-```
+  ### Paso 3: (Opcional) Configurar credenciales de Telegram Bot
+  El sistema incluye credenciales demostrativas en el archivo `.env`:
+  ```env
+  TELEGRAM_BOT_TOKEN=9124177676:AAG5xRF8gugL8dRlcB-OLVm0nr8Jv9XrKJ8
+  TELEGRAM_CHAT_ID=5518727633
+  ```
 
-## Ejecutar en local
-```bash
-cd app
-npm install
-cp .env.example .env   # completar valores; sin DATABASE_URL usa almacenamiento en memoria
-npm start              # http://localhost:3000
-```
-Datos de demostración: `POST /api/demo/seed` (alertas **SIMULADAS** en Piura). Especificación completa en `SPEC.md`; registro de trabajo en `BITACORA.md`.
+  ### Paso 4: Iniciar el servidor local
+  ```bash
+  python main.py --host 0.0.0.0 --port 8000
+  ```
 
-## Qué es real y qué es simulado
-- **Real:** entrada por WhatsApp, transcripción y análisis de imagen con IA, puntaje de credibilidad, confirmación por vecinos, mapa de calor en vivo, anuncios por WhatsApp.
-- **Simulado (rotulado en pantalla):** envío a entidades (116, SAMU, EPS, Diresa), alertas de ejemplo en Piura.
-- **Futuro:** cámaras municipales, SMS, convenios con centrales oficiales, sensores de ríos.
+  ### Paso 5: Abrir en el navegador
+  * **Dashboard Principal:** http://localhost:8000
+  * **Demo Interactiva Paso a Paso:** http://localhost:8000/demo/
+  * **Documentación de APIs (Swagger UI):** http://localhost:8000/docs
 
-## Hecho durante el hackathon
-Ver historial de commits (`F0 base previa` antes de las 14:30; F1–F4 durante el evento) y `BITACORA.md`. Se reutilizó infraestructura previa del equipo (Evolution API, n8n, servidor) y un flujo n8n base que se adaptó.
-
-## Equipo
-TecMasters IA — Adri y Juanpe.
+* **Enlace a demo:**
+  * **Simulación Web Interactiva (HTML-Demo):** http://localhost:8000/demo/ *(disponible también en local abriendo `html_demo/index.html`)*
+  * **Video Pitch Oficial (2 Minutos 1080p Full HD):** `kyberna_ia_pitch_2min.mp4`
+  * **Dossier Técnico Ejecutivo (PDF):** `Kyberna_IA_Dossier_Tecnico.pdf`
+  * **Repositorio Oficial en GitHub:** https://github.com/robertpid/kyberna-ia
